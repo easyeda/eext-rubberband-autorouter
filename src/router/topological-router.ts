@@ -27,6 +27,7 @@ import {
 } from './planning-engine';
 import { createPlanningWorker } from './worker-source';
 import { parsePolygonPath } from './polygon-parse';
+import { collectProhibitedRegionObstacles } from './prohibited-region';
 import { setPathSolver } from './path-solver';
 import {
 	RouterUiOptions, RouteStats, RouteSummary, BoardInspection,
@@ -1434,6 +1435,10 @@ export class TopologicalRouter {
 				obstacles.push(...buildPolygonObstacle(pts, r, net || undefined, layer, `fill:${pts[0]?.x},${pts[0]?.y}`, true));
 			}
 		}
+
+		// 禁止布线区域（PCB_PrimitiveRegion，规则含 NO_WIRES=5）：
+		// 仅禁覆铜/禁元件或约束区域（FOLLOW_REGION_RULE=9）不阻挡走线。
+		obstacles.push(...(await collectProhibitedRegionObstacles(eda, drc, tighten)));
 
 		// 既有过孔（设计里手工放置 / 上一轮残留）：贯通各层的铜环，布线必须避让。
 		// 旧实现完全没收集——实测 39 个既有过孔对路由器隐形，走线直接压过

@@ -630,7 +630,7 @@ export function staticItems(
 			R0: r - tw / 2, shape,
 		});
 		const prefix = g.split(':')[0];
-		const polyish = ['line', 'arc', 'poly', 'trk', 'board', 'fill'].includes(prefix);
+		const polyish = ['line', 'arc', 'poly', 'trk', 'board', 'fill', 'region'].includes(prefix);
 		const caps = obs.filter(o => o.kind === 'capsule');
 		for (const o of caps) {
 			add({ t: 'seg', x1: o.x1 ?? o.x, y1: o.y1 ?? o.y, x2: o.x2 ?? o.x, y2: o.y2 ?? o.y, rho: 0 }, o.r, o);
@@ -665,7 +665,7 @@ export function staticItems(
 		}
 		const edges: Array<[RBObstacle, RBObstacle]> = [];
 		for (let k = 0; k + 1 < verts.length; k++) if (edgeOk(verts[k], verts[k + 1])) edges.push([verts[k], verts[k + 1]]);
-		if (prefix === 'fill' && verts.length >= 3) {
+		if ((prefix === 'fill' || prefix === 'region') && verts.length >= 3) {
 			// 闭合多边形（含内部）：区域 {d < r} = 多边形 ∪ 边胶囊
 			const pts = verts.map(o => ({ x: o.x, y: o.y }));
 			add({ t: 'poly', pts }, verts[0].r, verts[0]);

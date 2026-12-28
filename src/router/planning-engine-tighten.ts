@@ -787,6 +787,7 @@ const methods = {
 					const k = o.group?.startsWith('pad:') ? 'pad'
 						: o.group?.startsWith('via:') ? 'via'
 						: o.group?.startsWith('fill') ? 'fill'
+						: o.group?.startsWith('region') ? 'region'
 						: o.group === 'board' ? 'board' : 'trk';
 					byKind.set(k, (byKind.get(k) ?? 0) + 1);
 				}
