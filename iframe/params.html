@@ -183,7 +183,7 @@
 	.row {
 		display: grid; grid-template-columns: 1fr auto; gap: 10px;
 		align-items: center;
-		padding: 3px 0;
+		padding: 2px 0;
 		border-top: 1px dashed var(--card-border);
 	}
 	.row:first-of-type { border-top: 0; }
@@ -522,6 +522,13 @@
 						<label class="switch"><input type="checkbox" id="viaFallback" checked><span></span></label>
 					</div>
 				</div>
+
+				<div class="row" data-tip-zh="布线完成后自动执行 EDA DRC 检查；关闭可省去收尾检查耗时" data-tip-en="Run the EDA DRC check automatically after routing; turn off to save the final check time">
+					<div class="label"><span>检查 DRC</span></div>
+					<div class="control">
+						<label class="switch"><input type="checkbox" id="checkDrc" checked><span></span></label>
+					</div>
+				</div>
 			</section>
 		</div>
 
@@ -585,6 +592,7 @@
 			routeLayers: [1, 2],
 			excludeNets: [],
 			excludeGnd: false,
+			checkDrc: true,
 			netOrder: 'auto'
 		};
 		var defaults = Object.assign({}, DEFAULTS);
@@ -794,6 +802,7 @@
 			$('livePreview').checked = o.livePreview !== false;
 			$('finalOptimize').checked = o.finalOptimize !== false;
 			$('viaFallback').checked = o.viaFallback !== false;
+			$('checkDrc').checked = o.checkDrc !== false;
 			$('excludeGnd').checked = o.excludeGnd === true;
 			var engRadio = document.querySelector('input[name="engine"][value="' + (o.engine || 'rrouter') + '"]')
 				|| document.querySelector('input[name="engine"][value="rrouter"]');
@@ -831,6 +840,7 @@
 					? netRows.filter(function (r) { return !r.input.checked; }).map(function (r) { return r.name; })
 					: [],
 				excludeGnd: $('excludeGnd').checked && !gndChecked,
+				checkDrc: $('checkDrc').checked,
 				netOrder: $('netOrder').value,
 				engine: currentEngine()
 			};

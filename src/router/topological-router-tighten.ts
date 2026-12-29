@@ -444,8 +444,10 @@ const methods = {
 			// 拉紧后重新跑 EDA DRC：布线后处理（J/H）的进度窗 DRC 统计与独立菜单的结果
 			// 都必须反映拉紧后的真实画布（之前 J/H 只在拉紧前检查过一次，拉紧写坏的
 			// 交叉会被旧值 0 掩盖；2026-12-27 P8/P10 实测踩中）。
+			// checkDrc=false（参数窗「检查 DRC」关闭，J/H 后处理传入）时跳过并保持 null。
 			let drcViolations: number | null = null;
-			if (!cancelled) {
+			const checkDrc = opts?.checkDrc !== false;
+			if (!cancelled && checkDrc) {
 				emitProgress({ stage: '检查 DRC', percentage: 98, message: '拉紧后 DRC 检查...' });
 				try {
 					drcViolations = countDrcViolations(await eda.pcb_Drc.check(true, false, true));

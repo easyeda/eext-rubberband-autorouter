@@ -249,7 +249,7 @@ const methods = {
 				this.routedNames = routedAcc;
 				this.failedNames = failedAcc;
 				this.totalNets = networks.length;
-				if (!this.shouldCancel) {
+				if (!this.shouldCancel && options.checkDrc !== false) {
 					try {
 						const drcRes = await eda.pcb_Drc.check(true, false, true);
 						this.drcViolations = countDrcViolations(drcRes);
@@ -269,6 +269,9 @@ const methods = {
 							}
 						}
 					} catch { /* DRC 复核失败不阻断 */ }
+				} else if (!this.shouldCancel) {
+					this.drcViolations = null;
+					this.onLog?.('已跳过 DRC 检查（参数设置关闭）', 'info');
 				}
 
 				// ── 后处理：J/H 只做「读取画布布线 → 拉紧/圆润 → 回写」
@@ -285,6 +288,7 @@ const methods = {
 							padMap,
 							allPads,
 							nestedProgress: true,
+							checkDrc: options.checkDrc !== false,
 						});
 						jhPrimCount = tightenRes.segments ?? 0;
 						jhViaCount = tightenRes.vias ?? 0;
@@ -594,7 +598,7 @@ const methods = {
 			}
 
 			// DRC 终检：进度窗「DRC」格显示最终违规总数（完成/混合委托后画布已定型）
-			if (!this.shouldCancel) {
+			if (!this.shouldCancel && options.checkDrc !== false) {
 				this.onProgress?.({ stage: '检查 DRC', percentage: 99, message: '正在进行 DRC 检查...' });
 				try {
 					const drcTree = await eda.pcb_Drc.check(true, false, true);
@@ -602,6 +606,9 @@ const methods = {
 				} catch {
 					this.drcViolations = null;   // 检查失败不阻断完成上报
 				}
+			} else if (!this.shouldCancel) {
+				this.drcViolations = null;
+				this.onLog?.('已跳过 DRC 检查（参数设置关闭）', 'info');
 			}
 
 			// 以规划结果为准刷新统计

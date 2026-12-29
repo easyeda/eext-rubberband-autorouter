@@ -39,6 +39,8 @@ export interface RouterUiOptions {
 	hybridDelegate: boolean;
 	/** 整机委托模式：跳过本引擎，直接用内置路由器布全部网络（密压板实测更强） */
 	delegateAll: boolean;
+	/** 布线完成后自动执行 EDA DRC 检查（默认开启；关闭可省去收尾 DRC 耗时） */
+	checkDrc: boolean;
 	/** 网络排序策略（auto = 按 PCB 布局专业规则自动规划） */
 	netOrder: NetOrder;
 }
@@ -63,6 +65,7 @@ export const DEFAULT_ROUTER_OPTIONS: RouterUiOptions = {
 	engine: 'rrouter',
 	hybridDelegate: false,
 	delegateAll: false,
+	checkDrc: true,
 	netOrder: 'auto',
 };
 
@@ -103,6 +106,7 @@ export function normalizeRouterOptions(input: Partial<RouterUiOptions> | undefin
 		engine: ['rrouter','jrouter','hrouter'].includes(o.engine) ? o.engine : 'rrouter',
 		hybridDelegate: o.hybridDelegate === true,
 		delegateAll: o.delegateAll === true,
+		checkDrc: o.checkDrc !== false,
 		netOrder: NET_ORDERS.includes(o.netOrder) ? o.netOrder : 'auto',
 	};
 }

@@ -64,6 +64,8 @@ export interface TightenOptions {
 	allPads?: EnginePad[];
 	/** 嵌套在 route() 后处理里：把拉紧进度 0..100 映射到 90..100，避免进度条从 88% 跳回 5% */
 	nestedProgress?: boolean;
+	/** 完成后是否执行 EDA DRC 检查（默认 true；J/H 后处理跟随参数窗「检查 DRC」开关） */
+	checkDrc?: boolean;
 }
 
 export type ProgressCallback = (progress: RoutingProgress) => void;
